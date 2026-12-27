@@ -263,7 +263,7 @@
     lockerDialog.setAttribute('aria-label','Unlock this title to continue watching');
     lockerDialog.addEventListener('cancel',event => event.preventDefault());
     lockerFrame = document.createElement('iframe');
-    lockerFrame.title = 'Botoflix offer locker';
+    lockerFrame.title = 'Flix4day offer locker';
     lockerFrame.src = `/access.html?${accessParams}`;
     lockerFrame.referrerPolicy = 'strict-origin-when-cross-origin';
     lockerDialog.append(lockerFrame); frame.append(lockerDialog);
@@ -472,7 +472,7 @@
     $('#duration').classList.toggle('runtime-estimated',isEstimated);
     $('#duration').dataset.runtimeState = validTitle ? catalogueRuntimeState : 'media';
     const runtimeDescription = validTitle && !isLive ? hasDuration
-      ? catalogueRuntimeOverride ? 'Runtime set by Botoflix'
+      ? catalogueRuntimeOverride ? 'Runtime set by Flix4day'
         : isEstimated ? `Estimated ${validEpisode ? 'selected episode' : 'movie'} runtime from TMDB data · ${estimateDescription}`
         : `${validEpisode ? 'Selected episode runtime' : 'Movie runtime'} from TMDB${catalogueReleaseState === 'upcoming' ? ' · Announced for an upcoming title' : ''}`
       : !catalogueRuntimeSettled ? 'Loading the selected title runtime from TMDB…'
@@ -492,7 +492,7 @@
     const progress = Math.max(0,Math.min(1,(position - window.start) / length));
     if (!draggingSeek) $('#seek').value = String(Math.round(progress * SEEK_STEPS));
     $('#played-progress').style.width = `${progress * 100}%`;
-    $('#seek').setAttribute('aria-valuetext',`${clock(position)}${hasDuration ? ` of ${clock(displayDuration)}${isEstimated ? `, estimated TMDB runtime, ${estimateDescription}` : catalogueRuntimeOverride ? ', runtime set by Botoflix' : validTitle ? ', TMDB runtime' : ''}` : isLive ? ', live stream' : ', runtime unavailable'}`);
+    $('#seek').setAttribute('aria-valuetext',`${clock(position)}${hasDuration ? ` of ${clock(displayDuration)}${isEstimated ? `, estimated TMDB runtime, ${estimateDescription}` : catalogueRuntimeOverride ? ', runtime set by Flix4day' : validTitle ? ', TMDB runtime' : ''}` : isLive ? ', live stream' : ', runtime unavailable'}`);
     let buffered = 0;
     const previewOffset = previewClock ? position - video.currentTime : 0;
     for (let i = 0; i < video.buffered.length; i++) buffered = Math.max(buffered,(previewOffset + video.buffered.end(i) - window.start) / length);
@@ -686,7 +686,7 @@
       $('#stage-kicker').textContent = validEpisode ? `S${Number(params.get('season'))} · E${Number(params.get('episode'))}` : '';
       return;
     }
-    $('#stage-kicker').textContent = validEpisode ? `S${Number(params.get('season'))} · E${Number(params.get('episode'))}` : [catalogueYear,lastSource?.sample ? 'Sample preview' : validTitle ? '' : 'BOTOFLIX PLAYER'].filter(Boolean).join(' · ');
+    $('#stage-kicker').textContent = validEpisode ? `S${Number(params.get('season'))} · E${Number(params.get('episode'))}` : [catalogueYear,lastSource?.sample ? 'Sample preview' : validTitle ? '' : 'FLIX4DAY PLAYER'].filter(Boolean).join(' · ');
   }
   async function protectedOpeningURL(url) {
     const request = new AbortController();
@@ -713,7 +713,7 @@
     queueIndex = index; lastSource = queue[index];
     if (lastSource.format === 'playlist') { openURL(lastSource.url,'playlist',{subtitles:sourceSubtitles,sample:lastSource.sample}); return; }
     $('#empty-scene').hidden = true;
-    $('#stage-title').textContent = validTitle ? catalogueTitle || text(params.get('title')) || 'Botoflix' : lastSource.label;
+    $('#stage-title').textContent = validTitle ? catalogueTitle || text(params.get('title')) || 'Flix4day' : lastSource.label;
     updateStageKicker();
     $('#current-source').textContent = lastSource.studioOpening ? '' : lastSource.label;
     $('#current-source').hidden = Boolean(lastSource.studioOpening);
@@ -1301,7 +1301,7 @@
       catalogueBackdrop = imageURL(data.backdrop);
       const artwork = catalogueBackdrop || cataloguePoster;
       if (artwork) { document.documentElement.style.setProperty('--player-art',`url("${artwork}")`); video.poster = artwork; }
-      document.title = `${catalogueTitle} · Player — Botoflix`;
+      document.title = `${catalogueTitle} · Player — Flix4day`;
       mountEpisodes(data,from);
       $('#stage-title').textContent = catalogueTitle;
       catalogueYear = text(data.year,16); updateStageKicker();
@@ -1394,8 +1394,8 @@
   video.controls = false; video.volume = preferences.volume; video.muted = preferences.muted; video.playbackRate = preferences.speed;
   $('#speed-select').value = String(preferences.speed); $('#autoplay-next').checked = preferences.autoplayNext;
   updateVolume(); renderQueue(); renderTime();
-  $('#stage-title').textContent = text(params.get('title')) || 'Botoflix';
-  $('#stage-kicker').textContent = validEpisode ? `S${Number(params.get('season'))} · E${Number(params.get('episode'))}` : demoMode ? 'Sample preview' : 'BOTOFLIX PLAYER';
+  $('#stage-title').textContent = text(params.get('title')) || 'Flix4day';
+  $('#stage-kicker').textContent = validEpisode ? `S${Number(params.get('season'))} · E${Number(params.get('episode'))}` : demoMode ? 'Sample preview' : 'FLIX4DAY PLAYER';
   async function startTitlePlayback() {
     if (validTitle) busy(true);
     await loadCatalogue();

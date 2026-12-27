@@ -770,14 +770,14 @@
     const logo = $('#platform-page-logo');
     if (logo) { logo.hidden = true; logo.removeAttribute('src'); }
     platformMessage(platformPageStatus, retry ? 'Try loading the platform again, or return to browsing.' : 'Return to browsing to choose another platform.', retry);
-    document.title = 'Platform unavailable — Botoflix';
+    document.title = 'Platform unavailable — Flix4day';
   }
 
   function fillPlatformHeader(platform) {
     $('#platform-page-name').textContent = platform.name;
     $('#platform-page-description').textContent = `Browse movies and series available on ${platform.name} in ${activeRegion}.`;
     $('#platform-back').href = `/services.html?${new URLSearchParams({type:activeTab === 'series' ? 'series' : 'movie',region:activeRegion})}`;
-    document.title = `${platform.name} — Botoflix`;
+    document.title = `${platform.name} — Flix4day`;
     const logo = $('#platform-page-logo');
     const source = platformLogo(platform);
     logo.hidden = !source;
@@ -801,7 +801,7 @@
         activeRegion = /^[A-Z]{2}$/.test(requestedRegion) ? requestedRegion : 'US';
         $('#platform-page-name').textContent = platformNames.get(platformSlug);
         $('#platform-page-description').textContent = `Browse movies and series on ${platformNames.get(platformSlug)}.`;
-        document.title = `${platformNames.get(platformSlug)} — Botoflix`;
+        document.title = `${platformNames.get(platformSlug)} — Flix4day`;
         fillPlatformHeader({slug: platformSlug, name: platformNames.get(platformSlug)});
         setTab(activeTab);
       }
@@ -1257,7 +1257,7 @@
     $('#detail-play').disabled = Boolean(item.pending);
     $('#detail-play').replaceChildren(icon('fa-play'), document.createTextNode(item.pending ? ' Loading…' : ' Play'));
     if (downloadButton) downloadButton.disabled = Boolean(item.pending);
-    if (isWatchPage && !item.pending) document.title = `${item.name} — Botoflix`;
+    if (isWatchPage && !item.pending) document.title = `${item.name} — Flix4day`;
     updateSavedUI();
   }
 

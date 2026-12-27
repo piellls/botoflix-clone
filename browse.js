@@ -85,7 +85,7 @@
     const sortName = state.sort === 'now-playing' && state.type === 'series' ? 'On the Air' : sorts[state.sort];
     $('#browse-heading-name').textContent = state.section === 'saved' ? 'My List' : state.genre || sortName;
     $('#browse-heading-type').textContent = state.type === 'series' ? 'TV Shows' : 'Movies';
-    document.title = `${$('#browse-heading-name').textContent} · ${$('#browse-heading-type').textContent} — Botoflix`;
+    document.title = `${$('#browse-heading-name').textContent} · ${$('#browse-heading-type').textContent} — Flix4day`;
     const genreList = $('#browse-genres');
     const names = [...genreNames()];
     if (state.genre && !names.includes(state.genre)) names.unshift(state.genre);
