@@ -7,8 +7,51 @@ const { URL } = require('url');
 const ROOT = __dirname;
 const PORT = 8765;
 
+// Live botoflix.com API (for proxying dynamic requests)
+const LIVE_HOST = 'botoflix.com';
+const LIVE_IP = '198.54.120.160';
+
 // User's custom offer feed (CPAGrip / affise-style)
 const OFFER_FEED_URL = 'https://dtvpp42hfuyb2.cloudfront.net/public/offers/feed.php?user_id=199180&api_key=784b49bd7b4108039d10fac0f90cc372&s1=&s2=';
+
+// Generic proxy to live botoflix.com (used for /api/* and any dynamic endpoint)
+function proxyToLive(req, res, pathname, search) {
+  const options = {
+    hostname: LIVE_IP,
+    port: 443,
+    path: `${pathname}${search}`,
+    method: req.method,
+    headers: {
+      ...req.headers,
+      host: LIVE_HOST,
+      referer: `https://${LIVE_HOST}/`,
+      origin: `https://${LIVE_HOST}`,
+    },
+    rejectUnauthorized: false,
+    servername: LIVE_HOST,
+  };
+  delete options.headers['content-length'];
+
+  const proxyReq = https.request(options, (proxyRes) => {
+    res.writeHead(proxyRes.statusCode, {
+      'Content-Type': proxyRes.headers['content-type'] || 'application/json; charset=utf-8',
+      'Access-Control-Allow-Origin': '*',
+    });
+    proxyRes.pipe(res);
+  });
+
+  proxyReq.on('error', (err) => {
+    console.error('Proxy error:', err.message);
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ error: 'Upstream unavailable' }));
+  });
+
+  if (req.method === 'POST') {
+    req.pipe(proxyReq);
+  } else {
+    proxyReq.end();
+  }
+}
 
 // Fetch offers from the user's feed and transform to access.js format
 function fetchUserOffers(req, res) {
@@ -118,18 +161,9 @@ const server = http.createServer((req, res) => {
   let pathname = decodeURIComponent(parsedUrl.pathname);
   console.log(`${req.method} ${pathname} ${req.headers.range || ''}`);
   
-  // Handle API requests
+  // Handle API requests - PROXY to live botoflix.com for dynamic data
   if (pathname.startsWith('/api/')) {
-    const apiFile = getApiResponse(pathname);
-    if (apiFile && fs.existsSync(apiFile)) {
-      const content = fs.readFileSync(apiFile, 'utf8');
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(content);
-      return;
-    }
-    // API not found - return empty JSON
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ results: [] }));
+    proxyToLive(req, res, pathname, parsedUrl.search);
     return;
   }
   
